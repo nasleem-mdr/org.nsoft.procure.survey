@@ -14,10 +14,12 @@ final class Dictionary {
 
 	static final String[][] LISTS = {
 		{ "NSP_LineStatus", "DR=Draft", "SV=Disurvey", "CF=Dikonfirmasi", "PR=Sudah FPB" },
+		{ "NSP_ResultStatus", "TC=Tercapai", "SB=Tercapai Sebagian", "TD=Tidak Tercapai" },
 		{ "NSP_VisitStatus", "PL=Direncanakan", "VS=Dikunjungi", "CN=Batal" } };
 
 	/** nama -> where clause */
 	static final String[][] RULES = {
+		{ "NSP_Scope_OfPlan", "NSP_WorkPlanScope.NSP_WorkPlan_ID=@NSP_WorkPlan_ID@" },
 		{ "NSP_DocType_WorkPlan", "C_DocType.DocBaseType='NWP' AND C_DocType.AD_Org_ID IN (0,@AD_Org_ID@)" },
 		{ "NSP_DocType_Survey", "C_DocType.DocBaseType='NSV' AND C_DocType.AD_Org_ID IN (0,@AD_Org_ID@)" },
 		{ "NSP_Vendor", "C_BPartner.IsVendor='Y'" },
@@ -50,9 +52,23 @@ final class Dictionary {
 			"DateFrom|Periode Mulai|d|M D=@#Date@",
 			"DateTo|Periode Selesai|d|M D=@#Date@",
 			"PriorityRule|Priority|l:#154|M D=5")),
+		new Table("NSP_WorkPlanScope", "Ruang Lingkup Rencana Kerja", List.of(
+			"NSP_WorkPlan_ID|Rencana Kerja|fk|MP",
+			"Line|Line No|i|I",
+			"NSP_ScopeName|Lingkup Pekerjaan|s120|MI",
+			"A_Asset_ID|Unit / Equipment|search|",
+			"LocationName|Nama Lokasi|s120|",
+			"NSP_Finding|Identifikasi Awal|t|M",
+			"NSP_Target|Hasil yang Diharapkan|t|",
+			"Description|Catatan|t|",
+			"NSP_ResultStatus|Status Hasil|l:NSP_ResultStatus|U",
+			"NSP_Realization|Realisasi / Penyebab|t|U",
+			"NSP_FollowUp|Tindak Lanjut|t|U",
+			"Processed|Processed|y|R D=N")),
 		new Table("NSP_WorkPlanLine", "Resource Rencana Kerja", List.of(
 			"NSP_WorkPlan_ID|Rencana Kerja|fk|MP",
 			"Line|Line No|i|MI",
+			"NSP_WorkPlanScope_ID|Ruang Lingkup|fk|",
 			"Description|Kebutuhan|t|MI",
 			"M_Product_ID|Product|search|",
 			"IsNeedSurvey|Perlu Survey|y| D=N",
@@ -109,6 +125,7 @@ final class Dictionary {
 
 	/** tabel.kolom -> rule */
 	static final String[][] COLUMN_RULES = {
+		{ "NSP_WorkPlanLine", "NSP_WorkPlanScope_ID", "NSP_Scope_OfPlan" },
 		{ "NSP_WorkPlan", "C_DocType_ID", "NSP_DocType_WorkPlan" },
 		{ "NSP_Survey", "C_DocType_ID", "NSP_DocType_Survey" },
 		{ "NSP_SurveyQuote", "C_BPartner_ID", "NSP_Vendor" },
@@ -116,6 +133,7 @@ final class Dictionary {
 
 	static final List<Tab> WORKPLAN_TABS = List.of(
 		new Tab("Rencana Kerja", "NSP_WorkPlan", 0),
+		new Tab("Ruang Lingkup", "NSP_WorkPlanScope", 1),
 		new Tab("Resource", "NSP_WorkPlanLine", 1));
 
 	static final List<Tab> SURVEY_TABS = List.of(

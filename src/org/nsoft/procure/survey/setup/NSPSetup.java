@@ -56,6 +56,8 @@ public class NSPSetup extends SvrProcess {
 		createWindows();
 		createWorkflows();
 		createNumbering();
+		createReportViews();
+		createReports();
 		CacheMgt.get().reset();
 		return "Setup selesai. Jalankan Role Access Update, lalu logout dan login kembali.";
 	}
@@ -440,6 +442,10 @@ public class NSPSetup extends SvrProcess {
 			if (def.table().equals("NSP_SurveyLine"))
 				tab.setReadOnlyLogic("@M_RequisitionLine_ID:0@>0");
 			tab.saveEx();
+		} else if (tab.getSeqNo() != seqNo) {
+			// tab lama bergeser bila ada tab baru disisipkan sebelumnya
+			tab.setSeqNo(seqNo);
+			tab.saveEx();
 		}
 		Dictionary.Table dictionary = Dictionary.TABLES.stream().filter(t -> t.name().equals(def.table()))
 				.findFirst().orElseThrow();
@@ -488,6 +494,99 @@ public class NSPSetup extends SvrProcess {
 		DB.executeUpdateEx("UPDATE AD_TreeNodeMM SET Parent_ID=?, SeqNo=? WHERE Node_ID=? AND AD_Tree_ID IN"
 				+ " (SELECT AD_Tree_ID FROM AD_Tree WHERE TreeType='MM' AND AD_Client_ID=0)",
 				new Object[] { parentId, seqNo, menuId }, get_TrxName());
+	}
+
+	// ---------- laporan
+
+	/** View dibuat ulang setiap setup; JDBC langsung agar SQL tidak diubah konverter Oracle. */
+	private void createReportViews() throws SQLException {
+		boolean partialImport = DB.getSQLValueEx(get_TrxName(), "SELECT COUNT(*) FROM information_schema.columns"
+				+ " WHERE table_schema=current_schema() AND table_name='c_orderline'"
+				+ " AND column_name='m_requisitionline_id'") > 0;
+		try (Statement statement = Trx.get(get_TrxName(), false).getConnection().createStatement()) {
+			for (String view : ReportViews.NAMES)
+				statement.execute("DROP VIEW IF EXISTS " + view);
+			statement.execute(partialImport ? ReportViews.LINK_REACT : ReportViews.LINK_NATIVE);
+			statement.execute(ReportViews.PLAN_REALIZATION);
+			statement.execute(ReportViews.OUTSIDE_PLAN);
+		}
+		addLog("View laporan dibuat, tautan FPB-PO: " + (partialImport ? "import parsial" : "bawaan"));
+	}
+
+	private void createReports() {
+		int folder = find("AD_Menu", "Name='Procurement Survey' AND IsSummary='Y'");
+		int process = report("NSP_PlanRealization", ReportViews.PLAN_TABLE, "DocumentNo, Line", folder, 30);
+		reportParameter(process, 10, "DateDoc", "Tanggal RK", DisplayType.Date, true);
+		reportParameter(process, 20, "C_Activity_ID", "Departemen", DisplayType.TableDir, false);
+		reportParameter(process, 30, "NSP_ResultStatus", "Status Hasil", DisplayType.List, false);
+		process = report("NSP_OutsidePlan", ReportViews.OUTSIDE_TABLE, "NSP_Month, C_Activity_ID", folder, 40);
+		reportParameter(process, 10, "NSP_Month", "Bulan", DisplayType.Date, true);
+		reportParameter(process, 20, "C_Activity_ID", "Departemen", DisplayType.TableDir, false);
+	}
+
+	/** AD_Table (view), Report View, proses laporan, dan menu. */
+	private int report(String value, Dictionary.Table def, String orderBy, int folder, int menuSeq) {
+		int tableId = find("AD_Table", "TableName=?", def.name());
+		MTable table = new MTable(getCtx(), Math.max(tableId, 0), get_TrxName());
+		if (tableId <= 0) {
+			table.setTableName(def.name());
+			table.setName(def.label());
+			table.setEntityType(ENTITY);
+			table.setAccessLevel(MTable.ACCESSLEVEL_ClientPlusOrganization);
+			table.setIsView(true);
+			table.saveEx();
+		}
+		for (String spec : def.columns())
+			column(table, spec, false);
+
+		int viewId = find("AD_ReportView", "Name=?", def.label());
+		if (viewId <= 0) {
+			X_AD_ReportView view = new X_AD_ReportView(getCtx(), 0, get_TrxName());
+			view.setName(def.label());
+			view.setAD_Table_ID(table.getAD_Table_ID());
+			view.setOrderByClause(orderBy);
+			view.setEntityType(ENTITY);
+			view.saveEx();
+			viewId = view.getAD_ReportView_ID();
+		}
+
+		process(value, def.label(), null);
+		int processId = processes.get(value);
+		MProcess report = new MProcess(getCtx(), processId, get_TrxName());
+		report.setIsReport(true);
+		report.setAD_ReportView_ID(viewId);
+		report.saveEx();
+
+		int menuId = find("AD_Menu", "AD_Process_ID=?", processId);
+		if (menuId <= 0) {
+			MMenu menu = new MMenu(getCtx(), 0, get_TrxName());
+			menu.setName(def.label());
+			menu.setAction("R");
+			menu.setAD_Process_ID(processId);
+			menu.setEntityType(ENTITY);
+			menu.saveEx();
+			menuId = menu.getAD_Menu_ID();
+		}
+		moveMenu(menuId, folder, menuSeq);
+		return processId;
+	}
+
+	private void reportParameter(int processId, int seqNo, String column, String label, int reference,
+			boolean range) {
+		if (find("AD_Process_Para", "AD_Process_ID=? AND ColumnName=?", processId, column) > 0)
+			return;
+		MProcessPara para = new MProcessPara(new MProcess(getCtx(), processId, get_TrxName()));
+		para.setSeqNo(seqNo);
+		para.setColumnName(column);
+		para.setName(label);
+		para.setIsCentrallyMaintained(false);
+		para.setAD_Reference_ID(reference);
+		if (reference == DisplayType.List)
+			para.setAD_Reference_Value_ID(references.get("NSP_ResultStatus"));
+		para.setIsRange(range);
+		para.setFieldLength(reference == DisplayType.Date ? 7 : 10);
+		para.setEntityType(ENTITY);
+		para.saveEx();
 	}
 
 	// ---------- workflow & penomoran

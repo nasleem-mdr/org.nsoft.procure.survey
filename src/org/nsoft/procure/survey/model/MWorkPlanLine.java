@@ -36,6 +36,10 @@ public class MWorkPlanLine extends NSPModel {
 		MWorkPlan plan = parent();
 		check(!plan.yes("Processed"), "Rencana Kerja sudah diproses");
 		forceProductUom();
+		check(num("NSP_WorkPlanScope_ID") <= 0
+				|| count("SELECT COUNT(*) FROM NSP_WorkPlanScope WHERE NSP_WorkPlanScope_ID=? AND NSP_WorkPlan_ID=?",
+						num("NSP_WorkPlanScope_ID"), num("NSP_WorkPlan_ID")) == 1,
+				"Ruang Lingkup harus dari Rencana Kerja yang sama");
 		if (num("Line") == 0)
 			set("Line", count("SELECT COALESCE(MAX(Line),0)+10 FROM NSP_WorkPlanLine WHERE NSP_WorkPlan_ID=?",
 					num("NSP_WorkPlan_ID")));

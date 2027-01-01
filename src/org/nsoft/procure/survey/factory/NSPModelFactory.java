@@ -14,6 +14,7 @@ public class NSPModelFactory implements IModelFactory {
 		return switch (tableName) {
 			case MWorkPlan.TABLE -> MWorkPlan.class;
 			case MWorkPlanLine.TABLE -> MWorkPlanLine.class;
+			case MWorkPlanScope.TABLE -> MWorkPlanScope.class;
 			case MSurvey.TABLE -> MSurvey.class;
 			case MSurveyLine.TABLE -> MSurveyLine.class;
 			case MSurveyQuote.TABLE -> MSurveyQuote.class;
@@ -28,6 +29,7 @@ public class NSPModelFactory implements IModelFactory {
 		return switch (tableName) {
 			case MWorkPlan.TABLE -> new MWorkPlan(ctx, id, trxName);
 			case MWorkPlanLine.TABLE -> new MWorkPlanLine(ctx, id, trxName);
+			case MWorkPlanScope.TABLE -> new MWorkPlanScope(ctx, id, trxName);
 			case MSurvey.TABLE -> new MSurvey(ctx, id, trxName);
 			case MSurveyLine.TABLE -> new MSurveyLine(ctx, id, trxName);
 			case MSurveyQuote.TABLE -> new MSurveyQuote(ctx, id, trxName);
@@ -42,6 +44,7 @@ public class NSPModelFactory implements IModelFactory {
 		return switch (tableName) {
 			case MWorkPlan.TABLE -> new MWorkPlan(ctx, uuid, trxName);
 			case MWorkPlanLine.TABLE -> new MWorkPlanLine(ctx, uuid, trxName);
+			case MWorkPlanScope.TABLE -> new MWorkPlanScope(ctx, uuid, trxName);
 			case MSurvey.TABLE -> new MSurvey(ctx, uuid, trxName);
 			case MSurveyLine.TABLE -> new MSurveyLine(ctx, uuid, trxName);
 			case MSurveyQuote.TABLE -> new MSurveyQuote(ctx, uuid, trxName);
@@ -56,6 +59,7 @@ public class NSPModelFactory implements IModelFactory {
 		return switch (tableName) {
 			case MWorkPlan.TABLE -> new MWorkPlan(ctx, rs, trxName);
 			case MWorkPlanLine.TABLE -> new MWorkPlanLine(ctx, rs, trxName);
+			case MWorkPlanScope.TABLE -> new MWorkPlanScope(ctx, rs, trxName);
 			case MSurvey.TABLE -> new MSurvey(ctx, rs, trxName);
 			case MSurveyLine.TABLE -> new MSurveyLine(ctx, rs, trxName);
 			case MSurveyQuote.TABLE -> new MSurveyQuote(ctx, rs, trxName);

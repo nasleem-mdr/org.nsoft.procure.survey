@@ -4,6 +4,7 @@ import java.io.File;
 import java.math.BigDecimal;
 import java.sql.ResultSet;
 import java.sql.Timestamp;
+import java.util.List;
 import java.util.Properties;
 
 import org.compiere.model.MClient;
@@ -27,6 +28,10 @@ public abstract class NSPDocument extends NSPModel implements DocAction, DocOpti
 	/** null bila boleh di-void / reactivate. */
 	protected abstract String validateUndo(boolean voiding);
 	protected abstract String lineTable();
+	/** null bila boleh di-Close, selain itu pesan kesalahan. */
+	protected String validateClose() { return null; }
+	/** Tabel anak yang ikut dikunci saat dokumen diproses. */
+	protected List<String> childTables() { return List.of(lineTable()); }
 
 	@Override
 	protected boolean beforeSave(boolean newRecord) {
@@ -102,6 +107,9 @@ public abstract class NSPDocument extends NSPModel implements DocAction, DocOpti
 
 	@Override
 	public boolean closeIt() {
+		processMsg = validateClose();
+		if (processMsg != null)
+			return false;
 		lockLines(true);
 		set("Processed", true);
 		set("DocAction", ACTION_None);
@@ -121,8 +129,9 @@ public abstract class NSPDocument extends NSPModel implements DocAction, DocOpti
 	}
 
 	private void lockLines(boolean processed) {
-		DB.executeUpdateEx("UPDATE " + lineTable() + " SET Processed=? WHERE " + tableName() + "_ID=?",
-				new Object[] { processed ? "Y" : "N", get_ID() }, get_TrxName());
+		for (String table : childTables())
+			DB.executeUpdateEx("UPDATE " + table + " SET Processed=? WHERE " + tableName() + "_ID=?",
+					new Object[] { processed ? "Y" : "N", get_ID() }, get_TrxName());
 	}
 
 	@Override

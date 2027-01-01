@@ -14,6 +14,7 @@ public class MWorkPlan extends NSPDocument {
 
 	@Override protected String tableName() { return TABLE; }
 	@Override protected String lineTable() { return MWorkPlanLine.TABLE; }
+	@Override protected List<String> childTables() { return List.of(MWorkPlanScope.TABLE, MWorkPlanLine.TABLE); }
 
 	public List<MWorkPlanLine> getLines() {
 		return children(MWorkPlanLine.TABLE, "NSP_WorkPlan_ID", "Line");
@@ -30,7 +31,19 @@ public class MWorkPlan extends NSPDocument {
 
 	@Override
 	protected String validateDocument() {
+		if (children(MWorkPlanScope.TABLE, "NSP_WorkPlan_ID", "Line").isEmpty())
+			return "Ruang Lingkup / Identifikasi Awal belum diisi";
 		return getLines().isEmpty() ? "Rencana Kerja belum punya baris resource" : null;
+	}
+
+	@Override
+	protected String validateClose() {
+		if (count("SELECT COUNT(*) FROM NSP_WorkPlanScope WHERE NSP_WorkPlan_ID=? AND IsActive='Y'"
+				+ " AND NSP_ResultStatus IS NULL", get_ID()) > 0)
+			return "Isi Status Hasil di semua Ruang Lingkup sebelum Close";
+		return count("SELECT COUNT(*) FROM NSP_WorkPlanScope WHERE NSP_WorkPlan_ID=? AND IsActive='Y'"
+				+ " AND NSP_ResultStatus<>'TC' AND COALESCE(TRIM(NSP_Realization),'')=''", get_ID()) > 0
+						? "Isi Realisasi / Penyebab untuk lingkup yang belum tercapai penuh" : null;
 	}
 
 	@Override

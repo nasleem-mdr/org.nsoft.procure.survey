@@ -26,7 +26,7 @@ NSP Setup aman diulang. Jalankan lagi setelah menambah tenant.
   diset *No Price List Check*. Ini aturan bawaan saat FPB dijadikan PO.
 
 ## Alur pakai
-1. **Rencana Kerja:** isi baris resource (Qty = Stok + Beli), Complete, atasan approve.
+1. **Rencana Kerja:** isi tab Ruang Lingkup (identifikasi awal, wajib), lalu isi baris resource (Qty = Stok + Beli), Complete, atasan approve.
 2. **Survey:** *Ambil dari Rencana Kerja* → isi produk/charge → tab Penawaran (satu *Selected*)
    → *Konfirmasi Item* (login wakil departemen atau pemohon) → *Buat Jalur* bila perlu → Complete.
 3. *Generate FPB* (FPB berstatus Draft) → Complete lewat workflow FPB yang sudah ada → buat PO.
@@ -41,6 +41,11 @@ Porsi **Qty Stok** dikeluarkan manual lewat Internal Use.
 | Jasa | Didukung sebagai Charge |
 | UoM item berproduk | Wajib UoM dasar produk (proses FPB→PO tidak mengonversi) |
 | Pendaftaran produk baru, masa berlaku harga, toleransi harga | Belum dibatasi |
+
+## Evaluasi
+Setelah Completed, isi *Status Hasil*, *Realisasi / Penyebab*, dan *Tindak Lanjut* di tab Ruang Lingkup, lalu **Close**.
+Laporan (dibuat oleh NSP Setup, PostgreSQL): menu *Rencana vs Realisasi* dan *Pembelian di Luar RK*.
+Jalankan ulang NSP Setup bila kolom `C_OrderLine.M_RequisitionLine_ID` baru ditambahkan.
 
 ## Harga survey
 - FPB: PriceActual diisi dari penawaran terpilih; bila qty FPB diubah, harga survey dipasang kembali.
