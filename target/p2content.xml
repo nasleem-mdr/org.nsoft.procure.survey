@@ -1,0 +1,87 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<units size='2'>
+  <unit id='org.nsoft.procure.survey' version='13.0.0.202701010452' generation='2'>
+    <update id='org.nsoft.procure.survey' range='[0.0.0,13.0.0.202701010452)' severity='0'/>
+    <properties size='5'>
+      <property name='org.eclipse.equinox.p2.name' value='Nsoft Procurement Survey'/>
+      <property name='maven-groupId' value='org.idempiere'/>
+      <property name='maven-artifactId' value='org.nsoft.procure.survey'/>
+      <property name='maven-version' value='13.0.0-SNAPSHOT'/>
+      <property name='maven-type' value='eclipse-plugin'/>
+    </properties>
+    <provides size='4'>
+      <provided namespace='org.eclipse.equinox.p2.iu' name='org.nsoft.procure.survey' version='13.0.0.202701010452'/>
+      <provided namespace='osgi.bundle' name='org.nsoft.procure.survey' version='13.0.0.202701010452'/>
+      <provided namespace='osgi.identity' name='org.nsoft.procure.survey' version='13.0.0.202701010452'>
+        <properties size='1'>
+          <property name='type' value='osgi.bundle'/>
+        </properties>
+      </provided>
+      <provided namespace='org.eclipse.equinox.p2.eclipse.type' name='bundle' version='1.0.0'/>
+    </provides>
+    <requires size='6'>
+      <required namespace='osgi.bundle' name='org.adempiere.base' range='13.0.0'/>
+      <required namespace='osgi.bundle' name='org.adempiere.plugin.utils' range='13.0.0'/>
+      <required namespace='java.package' name='org.osgi.framework' range='0.0.0'/>
+      <required namespace='java.package' name='org.osgi.service.event' range='0.0.0'/>
+      <requiredProperties namespace='osgi.ee' match='(&amp;(osgi.ee=JavaSE)(version=17))'>
+        <description>
+          org.nsoft.procure.survey
+        </description>
+      </requiredProperties>
+      <required namespace='org.eclipse.equinox.p2.iu' name='org.nsoft.procure.survey.source' range='[13.0.0.202701010452,13.0.0.202701010452]' optional='true'>
+        <filter>
+          (org.eclipse.update.install.sources=true)
+        </filter>
+      </required>
+    </requires>
+    <artifacts size='1'>
+      <artifact classifier='osgi.bundle' id='org.nsoft.procure.survey' version='13.0.0.202701010452'/>
+    </artifacts>
+    <touchpoint id='org.eclipse.equinox.p2.osgi' version='1.0.0'/>
+    <touchpointData size='1'>
+      <instructions size='1'>
+        <instruction key='manifest'>
+          Bundle-SymbolicName: org.nsoft.procure.survey;singleton:=true&#xA;Bundle-Version: 13.0.0.202701010452&#xA;
+        </instruction>
+      </instructions>
+    </touchpointData>
+  </unit>
+  <unit id='org.nsoft.procure.survey.source' version='13.0.0.202701010452' singleton='false'>
+    <update id='org.nsoft.procure.survey.source' range='[0.0.0,13.0.0.202701010452)' severity='0'/>
+    <properties size='10'>
+      <property name='df_LT.bundleVendor' value='unknown'/>
+      <property name='df_LT.bundleName' value='Nsoft Procurement Survey Source'/>
+      <property name='org.eclipse.equinox.p2.name' value='%bundleName'/>
+      <property name='org.eclipse.equinox.p2.provider' value='%bundleVendor'/>
+      <property name='org.eclipse.equinox.p2.bundle.localization' value='OSGI-INF/l10n/bundle-src'/>
+      <property name='maven-groupId' value='org.idempiere'/>
+      <property name='maven-artifactId' value='org.nsoft.procure.survey'/>
+      <property name='maven-version' value='13.0.0-SNAPSHOT'/>
+      <property name='maven-classifier' value='sources'/>
+      <property name='maven-type' value='java-source'/>
+    </properties>
+    <provides size='5'>
+      <provided namespace='org.eclipse.equinox.p2.iu' name='org.nsoft.procure.survey.source' version='13.0.0.202701010452'/>
+      <provided namespace='osgi.bundle' name='org.nsoft.procure.survey.source' version='13.0.0.202701010452'/>
+      <provided namespace='osgi.identity' name='org.nsoft.procure.survey.source' version='13.0.0.202701010452'>
+        <properties size='1'>
+          <property name='type' value='osgi.bundle'/>
+        </properties>
+      </provided>
+      <provided namespace='org.eclipse.equinox.p2.eclipse.type' name='source' version='1.0.0'/>
+      <provided namespace='org.eclipse.equinox.p2.localization' name='df_LT' version='1.0.0'/>
+    </provides>
+    <artifacts size='1'>
+      <artifact classifier='osgi.bundle' id='org.nsoft.procure.survey.source' version='13.0.0.202701010452'/>
+    </artifacts>
+    <touchpoint id='org.eclipse.equinox.p2.osgi' version='1.0.0'/>
+    <touchpointData size='1'>
+      <instructions size='1'>
+        <instruction key='manifest'>
+          Bundle-SymbolicName: org.nsoft.procure.survey.source&#xA;Bundle-Version: 13.0.0.202701010452&#xA;
+        </instruction>
+      </instructions>
+    </touchpointData>
+  </unit>
+</units>

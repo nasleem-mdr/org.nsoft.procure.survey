@@ -1,0 +1,31 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<?artifactRepository version='1.1.0'?>
+<artifacts size='2'>
+  <artifact classifier='osgi.bundle' id='org.nsoft.procure.survey' version='13.0.0.202701010452'>
+    <properties size='9'>
+      <property name='artifact.size' value='70533'/>
+      <property name='download.size' value='70533'/>
+      <property name='download.checksum.sha-512' value='d4ef95183a9a20307c75eedf76e1805af41f92c10243839b1927011ad32c4e3d015ea0396f5985eca8059fec974349f6d9f25f35c957a3e00384c61c0a14ae84'/>
+      <property name='download.checksum.sha-1' value='2e968fc18bd0e5c16e646542f597c50d6e9eb91c'/>
+      <property name='download.checksum.sha-256' value='c74ee39c10534ccd55600235c2456ae240d54548e7675858e24f915fc2fb03d6'/>
+      <property name='maven-groupId' value='org.idempiere'/>
+      <property name='maven-artifactId' value='org.nsoft.procure.survey'/>
+      <property name='maven-version' value='13.0.0-SNAPSHOT'/>
+      <property name='maven-type' value='eclipse-plugin'/>
+    </properties>
+  </artifact>
+  <artifact classifier='osgi.bundle' id='org.nsoft.procure.survey.source' version='13.0.0.202701010452'>
+    <properties size='10'>
+      <property name='artifact.size' value='33539'/>
+      <property name='download.size' value='33539'/>
+      <property name='download.checksum.sha-512' value='42c06c1c756f008b891d92e00ee06330517ceb4fdce930a81879bce9ca5c1ad4f227ae149db2986dba7037dee938b37ede3f20ed992f4863d29afc77b3d7a68e'/>
+      <property name='download.checksum.sha-1' value='8ae0ff04a1741ac6d18bbd9013e773d48be7f8ef'/>
+      <property name='download.checksum.sha-256' value='c6c5379ae452ac83a3a36d167f8175a400e46a12697df2a22b8ee66fb19ef661'/>
+      <property name='maven-groupId' value='org.idempiere'/>
+      <property name='maven-artifactId' value='org.nsoft.procure.survey'/>
+      <property name='maven-version' value='13.0.0-SNAPSHOT'/>
+      <property name='maven-classifier' value='sources'/>
+      <property name='maven-type' value='java-source'/>
+    </properties>
+  </artifact>
+</artifacts>

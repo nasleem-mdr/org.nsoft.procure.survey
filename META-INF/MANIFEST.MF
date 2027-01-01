@@ -1,0 +1,14 @@
+Manifest-Version: 1.0
+Bundle-ManifestVersion: 2
+Bundle-Name: Nsoft Procurement Survey
+Bundle-SymbolicName: org.nsoft.procure.survey;singleton:=true
+Bundle-Version: 13.0.0.qualifier
+Bundle-RequiredExecutionEnvironment: JavaSE-17
+Bundle-ActivationPolicy: lazy
+Require-Bundle: org.adempiere.base;bundle-version="13.0.0",
+ org.adempiere.plugin.utils;bundle-version="13.0.0"
+Bundle-Activator: org.adempiere.plugin.utils.Incremental2PackActivator
+Import-Package: org.osgi.framework,
+ org.osgi.service.event
+Service-Component: OSGI-INF/*.xml
+Bundle-ClassPath: .

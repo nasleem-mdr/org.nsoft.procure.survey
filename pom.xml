@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://apache.org"
+	xmlns:xsi="http://w3.org"
+	xsi:schemaLocation="http://apache.org http://apache.org">
+	<modelVersion>4.0.0</modelVersion>
+
+	<parent>
+		<groupId>org.idempiere</groupId>
+		<artifactId>org.idempiere.parent</artifactId>
+		<version>${revision}</version>
+		<relativePath>../idempiere/org.idempiere.parent/pom.xml</relativePath>
+	</parent>
+
+	<artifactId>org.nsoft.procure.survey</artifactId>
+	<packaging>eclipse-plugin</packaging>
+	<name>Nsoft Procurement Survey</name>
+
+	<repositories>
+		<repository>
+			<id>idempiere-local-p2</id>
+			<layout>p2</layout>
+			<url>file:///${project.basedir}/../idempiere/org.idempiere.p2/target/repository</url>
+		</repository>
+	</repositories>
+
+	<build>
+		<plugins>
+			<plugin>
+				<groupId>org.eclipse.tycho</groupId>
+				<artifactId>target-platform-configuration</artifactId>
+				<configuration>
+					<target combine.self="override" />
+				</configuration>
+			</plugin>
+		</plugins>
+	</build>
+</project>

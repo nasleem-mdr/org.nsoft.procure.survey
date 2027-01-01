@@ -1,0 +1,114 @@
+diff --git a/src/org/nsoft/procure/survey/event/ProcureEventHandler.java b/src/org/nsoft/procure/survey/event/ProcureEventHandler.java
+index 1cc3b3f..65a795e 100644
+--- a/src/org/nsoft/procure/survey/event/ProcureEventHandler.java
++++ b/src/org/nsoft/procure/survey/event/ProcureEventHandler.java
+@@ -66,7 +66,8 @@ public class ProcureEventHandler extends AbstractEventHandler {
+ 		if (!line.is_ValueChanged("QtyOrdered") || (oldQty != null && oldQty.signum() != 0))
+ 			return;
+ 		String from = " FROM M_RequisitionLine r JOIN NSP_SurveyLine s ON (s.M_RequisitionLine_ID=r.M_RequisitionLine_ID)"
+-				+ " WHERE r.C_OrderLine_ID=?";
++				+ " WHERE r.C_OrderLine_ID=? AND EXISTS (SELECT 1 FROM NSP_SurveyQuote q"
++				+ " WHERE q.NSP_SurveyLine_ID=s.NSP_SurveyLine_ID AND q.IsSelected='Y')";
+ 		BigDecimal qty = DB.getSQLValueBDEx(line.get_TrxName(), "SELECT SUM(r.Qty)" + from, line.get_ID());
+ 		if (qty == null || qty.signum() == 0)
+ 			return;
+diff --git a/src/org/nsoft/procure/survey/model/MSurveyLine.java b/src/org/nsoft/procure/survey/model/MSurveyLine.java
+index e8234e3..f10ed21 100644
+--- a/src/org/nsoft/procure/survey/model/MSurveyLine.java
++++ b/src/org/nsoft/procure/survey/model/MSurveyLine.java
+@@ -42,11 +42,11 @@ public class MSurveyLine extends NSPModel {
+ 				&& num("C_UOM_ID") != MProduct.get(getCtx(), num("M_Product_ID")).getC_UOM_ID())
+ 			return "UoM harus sama dengan UoM produk";
+ 		MSurveyQuote quote = selectedQuote();
+-		if (quote == null)
+-			return "belum ada penawaran terpilih";
+-		if (quote.dec("Price").signum() <= 0)
++		if (quote == null && yes("IsNeedSurvey"))
++			return "wajib survey: isi tab Penawaran dan pilih satu";
++		if (quote != null && quote.dec("Price").signum() <= 0)
+ 			return "harga penawaran terpilih harus lebih dari nol";
+-		if (quote.needsReason() && quote.str("SelectionReason").isEmpty())
++		if (quote != null && quote.needsReason() && quote.str("SelectionReason").isEmpty())
+ 			return "bukan penawaran termurah, alasan pilihan wajib diisi";
+ 		if (yes("IsNeedConfirm") && num("ConfirmedBy_ID") <= 0)
+ 			return "belum dikonfirmasi wakil departemen";
+@@ -94,6 +94,8 @@ public class MSurveyLine extends NSPModel {
+ 					+ " AND s.DocStatus NOT IN ('VO','RE')", source.get_ID(), get_ID()) == 0,
+ 					"Baris rencana ini sudah ada di survey lain yang aktif");
+ 			set("RequestedText", source.str("Description"));
++			// ditentukan perencana, bukan Purchasing
++			set("IsNeedSurvey", source.yes("IsNeedSurvey"));
+ 		}
+ 
+ 		boolean productChanged = !newRecord && (is_ValueChanged("M_Product_ID") || is_ValueChanged("C_Charge_ID"));
+diff --git a/src/org/nsoft/procure/survey/process/ConfirmItem.java b/src/org/nsoft/procure/survey/process/ConfirmItem.java
+index f33153c..342038d 100644
+--- a/src/org/nsoft/procure/survey/process/ConfirmItem.java
++++ b/src/org/nsoft/procure/survey/process/ConfirmItem.java
+@@ -20,7 +20,7 @@ public class ConfirmItem extends SvrProcess {
+ 			throw new AdempiereException("Hanya wakil departemen atau pemohon yang boleh konfirmasi");
+ 		if (line.num("M_Product_ID") <= 0 && line.num("C_Charge_ID") <= 0)
+ 			throw new AdempiereException("Isi produk atau charge sebelum konfirmasi");
+-		if (line.selectedQuote() == null)
++		if (line.yes("IsNeedSurvey") && line.selectedQuote() == null)
+ 			throw new AdempiereException("Pilih penawaran sebelum konfirmasi");
+ 		line.confirm(user);
+ 		return "Item dikonfirmasi";
+diff --git a/src/org/nsoft/procure/survey/process/GenerateRequisition.java b/src/org/nsoft/procure/survey/process/GenerateRequisition.java
+index 7bbca3a..bf65d9c 100644
+--- a/src/org/nsoft/procure/survey/process/GenerateRequisition.java
++++ b/src/org/nsoft/procure/survey/process/GenerateRequisition.java
+@@ -97,8 +97,11 @@ public class GenerateRequisition extends SvrProcess {
+ 					target.setC_Charge_ID(line.num("C_Charge_ID"));
+ 				target.setC_UOM_ID(line.num("C_UOM_ID"));
+ 				target.setQty(line.dec("Qty"));
+-				target.setC_BPartner_ID(quote.num("C_BPartner_ID"));
+-				target.setPriceActual(quote.dec("Price")); // tidak nol: price list tidak menimpa
++				// tanpa penawaran (tidak wajib survey): harga diambil dari price list oleh iDempiere
++				if (quote != null) {
++					target.setC_BPartner_ID(quote.num("C_BPartner_ID"));
++					target.setPriceActual(quote.dec("Price")); // tidak nol: price list tidak menimpa
++				}
+ 				target.setDescription(line.str("RequestedText"));
+ 				target.saveEx();
+ 				line.linkRequisition(target.getM_RequisitionLine_ID());
+diff --git a/src/org/nsoft/procure/survey/setup/Dictionary.java b/src/org/nsoft/procure/survey/setup/Dictionary.java
+index 85a23b7..b2826e4 100644
+--- a/src/org/nsoft/procure/survey/setup/Dictionary.java
++++ b/src/org/nsoft/procure/survey/setup/Dictionary.java
+@@ -55,6 +55,7 @@ final class Dictionary {
+ 			"Line|Line No|i|MI",
+ 			"Description|Kebutuhan|t|MI",
+ 			"M_Product_ID|Product|search|",
++			"IsNeedSurvey|Perlu Survey|y| D=N",
+ 			"C_UOM_ID|UOM|fk|M",
+ 			"Qty|Quantity|qty|M D=1",
+ 			"QtyAvailable|Stok Tersedia|qty|R",
+@@ -78,6 +79,7 @@ final class Dictionary {
+ 			"RequestedText|Teks Permintaan|t|RI",
+ 			"M_Product_ID|Product|search|",
+ 			"C_Charge_ID|Charge|fk|",
++			"IsNeedSurvey|Perlu Survey|y|R D=N",
+ 			"Qty|Quantity|qty|M D=1",
+ 			"C_UOM_ID|UOM|fk|M",
+ 			"IsNeedConfirm|Perlu Konfirmasi|y| D=N",
+diff --git a/src/org/nsoft/procure/survey/setup/NSPSetup.java b/src/org/nsoft/procure/survey/setup/NSPSetup.java
+index c8201ba..c9d3482 100644
+--- a/src/org/nsoft/procure/survey/setup/NSPSetup.java
++++ b/src/org/nsoft/procure/survey/setup/NSPSetup.java
+@@ -457,9 +457,13 @@ public class NSPSetup extends SvrProcess {
+ 		for (String spec : specs) {
+ 			String[] part = spec.split("\\|", 4);
+ 			int columnId = columnId(table, part[0]);
+-			seq += 10;
+-			if (find("AD_Field", "AD_Tab_ID=? AND AD_Column_ID=?", tab.getAD_Tab_ID(), columnId) > 0)
++			int fieldId = find("AD_Field", "AD_Tab_ID=? AND AD_Column_ID=?", tab.getAD_Tab_ID(), columnId);
++			if (fieldId > 0) {
++				seq = new MField(getCtx(), fieldId, get_TrxName()).getSeqNo();
+ 				continue;
++			}
++			// field baru pada tab lama diselipkan tepat setelah field sebelumnya
++			seq += id > 0 ? 5 : 10;
+ 			MColumn column = new MColumn(getCtx(), columnId, get_TrxName());
+ 			String flags = part.length > 3 ? part[3].split("D=")[0] : "";
+ 			MField field = new MField(tab);
