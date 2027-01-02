@@ -33,7 +33,7 @@ public class MWorkPlan extends NSPDocument {
 	protected String validateDocument() {
 		if (children(MWorkPlanScope.TABLE, "NSP_WorkPlan_ID", "Line").isEmpty())
 			return "Ruang Lingkup / Identifikasi Awal belum diisi";
-		return getLines().isEmpty() ? "Rencana Kerja belum punya baris resource" : null;
+		return getLines().isEmpty() ? "Isi minimal satu baris Material & Sparepart atau Tools" : null;
 	}
 
 	@Override

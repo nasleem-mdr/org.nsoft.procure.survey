@@ -79,8 +79,12 @@ public class NSPSetup extends SvrProcess {
 
 	private void refList(int referenceId, String value, String name) {
 		if (DB.getSQLValueEx(get_TrxName(), "SELECT COUNT(*) FROM AD_Ref_List WHERE AD_Reference_ID=? AND Value=?",
-				referenceId, value) > 0)
+				referenceId, value) > 0) {
+			// label yang berubah (mis. Peralatan -> Tools) ikut diperbarui
+			DB.executeUpdateEx("UPDATE AD_Ref_List SET Name=? WHERE AD_Reference_ID=? AND Value=? AND EntityType=?",
+					new Object[] { name, referenceId, value, ENTITY }, get_TrxName());
 			return;
+		}
 		MRefList entry = new MRefList(getCtx(), 0, get_TrxName());
 		entry.setAD_Reference_ID(referenceId);
 		entry.setValue(value);
@@ -163,6 +167,7 @@ public class NSPSetup extends SvrProcess {
 
 	private void createProcesses() {
 		process("NSP_CopyFromWorkPlan", "Ambil dari Rencana Kerja", CopyFromWorkPlan.class);
+		process("NSP_CopyToolTemplate", "Ambil Tools dari Template", CopyToolTemplate.class);
 		process("NSP_ConfirmItem", "Konfirmasi Item Survey", ConfirmItem.class);
 		process("NSP_GenerateRequisition", "Generate FPB dari Survey", GenerateRequisition.class);
 		process("NSP_CreateRoute", "Buat Jalur Survey", CreateRoute.class);
@@ -185,6 +190,9 @@ public class NSPSetup extends SvrProcess {
 			DB.executeUpdateEx("UPDATE AD_Column SET IsIdentifier='Y', SeqNo=? WHERE AD_Column_ID=?",
 					new Object[] { seq, columnId(tables.get("NSP_WorkPlan"), name) }, get_TrxName());
 		}
+		toolParameter("NSP_ToolTemplate_ID", "Template Tools", 10, DisplayType.ChosenMultipleSelectionTable,
+				"NSP_ToolTemplate_Active", true);
+		toolParameter("NSP_WorkPlanScope_ID", "Ruang Lingkup", 20, DisplayType.TableDir, "NSP_Scope_OfPlan", false);
 		parameter("NSP_GenerateRequisition", "M_PriceList_ID", "Price List Pembelian", "NSP_PurchasePriceList");
 	}
 
@@ -205,7 +213,39 @@ public class NSPSetup extends SvrProcess {
 		para.setIsMandatory(true);
 		para.setFieldLength(reference == DisplayType.Date ? 7 : 2000);
 		para.setEntityType(ENTITY);
+		saveParameter(para, reference);
+	}
+
+	/**
+	 * MProcessPara.beforeSave memanggil MProcess.get() (cache, di luar transaksi) untuk parameter
+	 * multi-pilih baru, sehingga proses yang belum di-commit terbaca null. Simpan dulu sebagai TableDir,
+	 * lalu ganti referensinya.
+	 */
+	private void saveParameter(MProcessPara para, int reference) {
+		if (para.is_new() && DisplayType.isChosenMultipleSelection(reference)) {
+			para.setAD_Reference_ID(DisplayType.TableDir);
+			para.saveEx();
+		}
+		para.setAD_Reference_ID(reference);
 		para.saveEx();
+	}
+
+	private void toolParameter(String column, String label, int seqNo, int reference, String rule,
+			boolean mandatory) {
+		int processId = processes.get("NSP_CopyToolTemplate");
+		if (find("AD_Process_Para", "AD_Process_ID=? AND ColumnName=?", processId, column) > 0)
+			return;
+		MProcessPara para = new MProcessPara(new MProcess(getCtx(), processId, get_TrxName()));
+		para.setSeqNo(seqNo);
+		para.setColumnName(column);
+		para.setName(label);
+		para.setIsCentrallyMaintained(false);
+		para.setAD_Reference_ID(reference);
+		para.setAD_Val_Rule_ID(rules.get(rule));
+		para.setIsMandatory(mandatory);
+		para.setFieldLength(reference == DisplayType.TableDir ? 10 : 2000);
+		para.setEntityType(ENTITY);
+		saveParameter(para, reference);
 	}
 
 	private void parameter(String processValue, String column, String label, String rule) {
@@ -389,6 +429,7 @@ public class NSPSetup extends SvrProcess {
 			folder = menu.getAD_Menu_ID();
 		}
 		window("Rencana Kerja", Dictionary.WORKPLAN_TABS, folder, 10);
+		window("Template Tools", Dictionary.TOOLTEMPLATE_TABS, folder, 25);
 		window("Survey Procurement", Dictionary.SURVEY_TABS, folder, 20);
 		int setup = find("AD_Menu", "AD_Process_ID IN (SELECT AD_Process_ID FROM AD_Process WHERE Classname=?)",
 				getClass().getName());
@@ -430,7 +471,14 @@ public class NSPSetup extends SvrProcess {
 	}
 
 	private void tab(MWindow window, Dictionary.Tab def, MTable table, int seqNo) {
-		int id = find("AD_Tab", "AD_Window_ID=? AND AD_Table_ID=?", window.getAD_Window_ID(), table.getAD_Table_ID());
+		String type = def.resourceType();
+		// dua tab boleh memakai tabel yang sama, jadi dibedakan dengan nama
+		if (type != null)
+			DB.executeUpdateEx("UPDATE AD_Tab SET Name=? WHERE AD_Window_ID=? AND AD_Table_ID=? AND Name=?",
+					new Object[] { def.name(), window.getAD_Window_ID(), table.getAD_Table_ID(),
+							"MT".equals(type) ? "Resource" : "Peralatan" }, get_TrxName());
+		int id = find("AD_Tab", "AD_Window_ID=? AND AD_Table_ID=? AND Name=?", window.getAD_Window_ID(),
+				table.getAD_Table_ID(), def.name());
 		MTab tab = id > 0 ? new MTab(getCtx(), id, get_TrxName()) : new MTab(window);
 		if (id <= 0) {
 			tab.setName(def.name());
@@ -446,6 +494,17 @@ public class NSPSetup extends SvrProcess {
 			// tab lama bergeser bila ada tab baru disisipkan sebelumnya
 			tab.setSeqNo(seqNo);
 			tab.saveEx();
+		}
+		if (type != null) {
+			tab.setWhereClause(def.table() + ".NSP_ResourceType='" + type + "'");
+			tab.saveEx();
+		}
+		// field Asset Alat dari versi sebelumnya dibuang: unit yang diperbaiki ada di Ruang Lingkup
+		if (def.table().equals("NSP_WorkPlanLine")) {
+			int stale = find("AD_Field", "AD_Tab_ID=? AND AD_Column_ID IN (SELECT AD_Column_ID FROM AD_Column"
+					+ " WHERE ColumnName='A_Asset_ID')", tab.getAD_Tab_ID());
+			if (stale > 0)
+				new MField(getCtx(), stale, get_TrxName()).deleteEx(true);
 		}
 		Dictionary.Table dictionary = Dictionary.TABLES.stream().filter(t -> t.name().equals(def.table()))
 				.findFirst().orElseThrow();
@@ -476,9 +535,12 @@ public class NSPSetup extends SvrProcess {
 			field.setColumn(column);
 			field.setEntityType(ENTITY);
 			field.setIsCentrallyMaintained(false);
-			field.setName(part[1]);
+			field.setName("EQ".equals(type) && part[0].equals("QtyStock") ? "Qty Tersedia" : part[1]);
 			field.setIsReadOnly(flags.contains("R"));
-			boolean hidden = part[0].equals(keyColumn) || part[0].equals(uuidColumn);
+			boolean typeField = type != null && part[0].equals("NSP_ResourceType");
+			if (typeField)
+				field.setDefaultValue(type);
+			boolean hidden = typeField || part[0].equals(keyColumn) || part[0].equals(uuidColumn);
 			field.setIsDisplayed(!hidden);
 			field.setIsDisplayedGrid(!hidden && column.getAD_Reference_ID() != DisplayType.Button);
 			field.setSeqNo(seq);
@@ -519,6 +581,7 @@ public class NSPSetup extends SvrProcess {
 		reportParameter(process, 10, "DateDoc", "Tanggal RK", DisplayType.Date, true);
 		reportParameter(process, 20, "C_Activity_ID", "Departemen", DisplayType.TableDir, false);
 		reportParameter(process, 30, "NSP_ResultStatus", "Status Hasil", DisplayType.List, false);
+		reportParameter(process, 40, "NSP_ResourceType", "Jenis Kebutuhan", DisplayType.List, false);
 		process = report("NSP_OutsidePlan", ReportViews.OUTSIDE_TABLE, "NSP_Month, C_Activity_ID", folder, 40);
 		reportParameter(process, 10, "NSP_Month", "Bulan", DisplayType.Date, true);
 		reportParameter(process, 20, "C_Activity_ID", "Departemen", DisplayType.TableDir, false);
@@ -582,7 +645,7 @@ public class NSPSetup extends SvrProcess {
 		para.setIsCentrallyMaintained(false);
 		para.setAD_Reference_ID(reference);
 		if (reference == DisplayType.List)
-			para.setAD_Reference_Value_ID(references.get("NSP_ResultStatus"));
+			para.setAD_Reference_Value_ID(references.get(column));
 		para.setIsRange(range);
 		para.setFieldLength(reference == DisplayType.Date ? 7 : 10);
 		para.setEntityType(ENTITY);

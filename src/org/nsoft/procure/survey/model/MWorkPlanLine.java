@@ -52,7 +52,9 @@ public class MWorkPlanLine extends NSPModel {
 		set("QtyBuy", dec("Qty").subtract(dec("QtyStock")));
 		check(dec("QtyStock").signum() >= 0 && dec("QtyBuy").signum() >= 0,
 				"Qty Stok + Qty Beli harus sama dengan Qty, dan tidak boleh negatif");
-		check(dec("QtyStock").signum() == 0 || num("M_Product_ID") > 0, "Qty Stok hanya untuk baris berproduk");
+		// peralatan boleh tersedia tanpa produk, misalnya alat milik sendiri
+		check(dec("QtyStock").signum() == 0 || num("M_Product_ID") > 0 || "EQ".equals(str("NSP_ResourceType")),
+				"Qty Stok material hanya untuk baris berproduk");
 		return true;
 	}
 

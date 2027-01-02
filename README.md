@@ -26,7 +26,7 @@ NSP Setup aman diulang. Jalankan lagi setelah menambah tenant.
   diset *No Price List Check*. Ini aturan bawaan saat FPB dijadikan PO.
 
 ## Alur pakai
-1. **Rencana Kerja:** isi tab Ruang Lingkup (identifikasi awal, wajib), lalu isi baris resource (Qty = Stok + Beli), Complete, atasan approve.
+1. **Rencana Kerja:** isi tab Ruang Lingkup (identifikasi awal, wajib), lalu isi kebutuhan di tab Material & Sparepart dan Tools (tombol *Ambil Tools* mengambil dari window *Template Tools*) (Qty = Stok + Beli), Complete, atasan approve.
 2. **Survey:** *Ambil dari Rencana Kerja* → isi produk/charge → tab Penawaran (satu *Selected*)
    → *Konfirmasi Item* (login wakil departemen atau pemohon) → *Buat Jalur* bila perlu → Complete.
 3. *Generate FPB* (FPB berstatus Draft) → Complete lewat workflow FPB yang sudah ada → buat PO.

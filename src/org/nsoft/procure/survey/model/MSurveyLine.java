@@ -94,6 +94,7 @@ public class MSurveyLine extends NSPModel {
 					+ " AND s.DocStatus NOT IN ('VO','RE')", source.get_ID(), get_ID()) == 0,
 					"Baris rencana ini sudah ada di survey lain yang aktif");
 			set("RequestedText", source.str("Description"));
+			set("NSP_ResourceType", source.str("NSP_ResourceType"));
 			// ditentukan perencana, bukan Purchasing
 			set("IsNeedSurvey", source.yes("IsNeedSurvey"));
 		}

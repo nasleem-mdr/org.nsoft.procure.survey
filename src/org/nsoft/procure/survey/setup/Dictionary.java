@@ -10,15 +10,20 @@ final class Dictionary {
 	private Dictionary() {}
 
 	record Table(String name, String label, List<String> columns) {}
-	record Tab(String name, String table, int level) {}
+	/** resourceType: bila diisi, tab hanya memuat baris jenis tersebut. */
+	record Tab(String name, String table, int level, String resourceType) {
+		Tab(String name, String table, int level) { this(name, table, level, null); }
+	}
 
 	static final String[][] LISTS = {
 		{ "NSP_LineStatus", "DR=Draft", "SV=Disurvey", "CF=Dikonfirmasi", "PR=Sudah FPB" },
+		{ "NSP_ResourceType", "MT=Material / Sparepart", "EQ=Tools" },
 		{ "NSP_ResultStatus", "TC=Tercapai", "SB=Tercapai Sebagian", "TD=Tidak Tercapai" },
 		{ "NSP_VisitStatus", "PL=Direncanakan", "VS=Dikunjungi", "CN=Batal" } };
 
 	/** nama -> where clause */
 	static final String[][] RULES = {
+		{ "NSP_ToolTemplate_Active", "NSP_ToolTemplate.IsActive='Y'" },
 		{ "NSP_Scope_OfPlan", "NSP_WorkPlanScope.NSP_WorkPlan_ID=@NSP_WorkPlan_ID@" },
 		{ "NSP_DocType_WorkPlan", "C_DocType.DocBaseType='NWP' AND C_DocType.AD_Org_ID IN (0,@AD_Org_ID@)" },
 		{ "NSP_DocType_Survey", "C_DocType.DocBaseType='NSV' AND C_DocType.AD_Org_ID IN (0,@AD_Org_ID@)" },
@@ -44,6 +49,17 @@ final class Dictionary {
 	}
 
 	static final List<Table> TABLES = List.of(
+		new Table("NSP_ToolTemplate", "Template Tools", List.of(
+			"Name|Nama Template|s120|MI",
+			"Description|Description|t|")),
+		new Table("NSP_ToolTemplateLine", "Tools dalam Template", List.of(
+			"NSP_ToolTemplate_ID|Template Tools|fk|MP",
+			"Line|Line No|i|M D=@SQL=SELECT COALESCE(MAX(Line),0)+10 FROM NSP_ToolTemplateLine WHERE NSP_ToolTemplate_ID=@NSP_ToolTemplate_ID@",
+			"NSP_ToolName|Nama Alat|s120|MI",
+			"M_Product_ID|Product|search|",
+			"Qty|Quantity|qty|M D=1",
+			"C_UOM_ID|UOM|fk|M D=100",
+			"Description|Catatan|t|")),
 		new Table("NSP_WorkPlan", "Rencana Kerja", document(
 			"C_DocType_ID|Document Type|fk|MK",
 			"C_Activity_ID|Departemen|fk|M",
@@ -51,7 +67,8 @@ final class Dictionary {
 			"M_Warehouse_ID|Warehouse|fk|M D=@#M_Warehouse_ID@",
 			"DateFrom|Periode Mulai|d|M D=@#Date@",
 			"DateTo|Periode Selesai|d|M D=@#Date@",
-			"PriorityRule|Priority|l:#154|M D=5")),
+			"PriorityRule|Priority|l:#154|M D=5",
+			"NSP_CopyTools|Ambil Tools|btn:NSP_CopyToolTemplate|")),
 		new Table("NSP_WorkPlanScope", "Ruang Lingkup Rencana Kerja", List.of(
 			"NSP_WorkPlan_ID|Rencana Kerja|fk|MP",
 			"Line|Line No|i|I",
@@ -69,6 +86,7 @@ final class Dictionary {
 			"NSP_WorkPlan_ID|Rencana Kerja|fk|MP",
 			"Line|Line No|i|MI",
 			"NSP_WorkPlanScope_ID|Ruang Lingkup|fk|",
+			"NSP_ResourceType|Jenis Kebutuhan|l:NSP_ResourceType|MK D=MT",
 			"Description|Kebutuhan|t|MI",
 			"M_Product_ID|Product|search|",
 			"IsNeedSurvey|Perlu Survey|y| D=N",
@@ -92,6 +110,7 @@ final class Dictionary {
 			"NSP_Survey_ID|Survey|fk|MP",
 			"Line|Line No|i|I",
 			"NSP_WorkPlanLine_ID|Asal Kebutuhan|search|MK",
+			"NSP_ResourceType|Jenis Kebutuhan|l:NSP_ResourceType|R",
 			"RequestedText|Teks Permintaan|t|RI",
 			"M_Product_ID|Product|search|",
 			"C_Charge_ID|Charge|fk|",
@@ -134,7 +153,12 @@ final class Dictionary {
 	static final List<Tab> WORKPLAN_TABS = List.of(
 		new Tab("Rencana Kerja", "NSP_WorkPlan", 0),
 		new Tab("Ruang Lingkup", "NSP_WorkPlanScope", 1),
-		new Tab("Resource", "NSP_WorkPlanLine", 1));
+		new Tab("Material & Sparepart", "NSP_WorkPlanLine", 1, "MT"),
+		new Tab("Tools", "NSP_WorkPlanLine", 1, "EQ"));
+
+	static final List<Tab> TOOLTEMPLATE_TABS = List.of(
+		new Tab("Template Tools", "NSP_ToolTemplate", 0),
+		new Tab("Daftar Alat", "NSP_ToolTemplateLine", 1));
 
 	static final List<Tab> SURVEY_TABS = List.of(
 		new Tab("Survey", "NSP_Survey", 0),

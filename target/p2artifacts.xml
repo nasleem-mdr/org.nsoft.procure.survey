@@ -1,26 +1,26 @@
 <?xml version='1.0' encoding='UTF-8'?>
 <?artifactRepository version='1.1.0'?>
 <artifacts size='2'>
-  <artifact classifier='osgi.bundle' id='org.nsoft.procure.survey' version='13.0.0.202701010733'>
+  <artifact classifier='osgi.bundle' id='org.nsoft.procure.survey' version='13.0.0.202701020451'>
     <properties size='9'>
-      <property name='artifact.size' value='79785'/>
-      <property name='download.size' value='79785'/>
-      <property name='download.checksum.sha-512' value='12afbef8425c0855dcf2c8bcd4b5d8e4c926009e392f62b0440840a2d74b9f8d50e7f6eb17f8ccb8c88f424967f6c595d7eb0d3d7d3415de03c69e6a76d1afa7'/>
-      <property name='download.checksum.sha-1' value='7f4895623584d3bef7f83739ff324126822fb2f4'/>
-      <property name='download.checksum.sha-256' value='0db4d8822b33e4d41b64ac84bd3523aaaec06ceddde812856c944cbfd3cd5ce0'/>
+      <property name='artifact.size' value='84499'/>
+      <property name='download.size' value='84499'/>
+      <property name='download.checksum.sha-512' value='d2c99510a2f163fc378aad6ca8bbabe9ba999c28d166b5564c46648994b9c40d5c4c596334f03ef8feb7663fc257100bea13cfc24267f5294e04b8105efc361b'/>
+      <property name='download.checksum.sha-1' value='578d55824cf498bb34fa50ddba472d47e7cc11b2'/>
+      <property name='download.checksum.sha-256' value='d740662875b9ea04425e219ffbdbeb95ad304372c7e3c5424dfc5f0b51e84969'/>
       <property name='maven-groupId' value='org.idempiere'/>
       <property name='maven-artifactId' value='org.nsoft.procure.survey'/>
       <property name='maven-version' value='13.0.0-SNAPSHOT'/>
       <property name='maven-type' value='eclipse-plugin'/>
     </properties>
   </artifact>
-  <artifact classifier='osgi.bundle' id='org.nsoft.procure.survey.source' version='13.0.0.202701010733'>
+  <artifact classifier='osgi.bundle' id='org.nsoft.procure.survey.source' version='13.0.0.202701020451'>
     <properties size='10'>
-      <property name='artifact.size' value='38467'/>
-      <property name='download.size' value='38467'/>
-      <property name='download.checksum.sha-512' value='bf95e39eb8282789f28a971d46342b2d3e6383f0389a3b175f25fb196952dc2e287cadbad1a0bddc316df049cfda9d6b4b356efb292b518cd72632c1fb71fbcb'/>
-      <property name='download.checksum.sha-1' value='1a50230f952cc47977ec52f334ff9d37b854396f'/>
-      <property name='download.checksum.sha-256' value='9486b7fa98a2516c8260e4ffb725b673e2736243e21ea50379d1da971d382caf'/>
+      <property name='artifact.size' value='41068'/>
+      <property name='download.size' value='41068'/>
+      <property name='download.checksum.sha-512' value='147be202e6fce5ca016d948890606643a37c09cd3556f83aa3543a6d07d5d9a7e437b830c627d2ce63282310629cc496e583f571459d4b74468cd7945b4aa631'/>
+      <property name='download.checksum.sha-1' value='70664a160dd3e34c98e8001fb9a846774c4e492d'/>
+      <property name='download.checksum.sha-256' value='8f155c22e7a0d156b60edd82cf5ba24aefaa61f9c36227af0935524a5c0bbd5f'/>
       <property name='maven-groupId' value='org.idempiere'/>
       <property name='maven-artifactId' value='org.nsoft.procure.survey'/>
       <property name='maven-version' value='13.0.0-SNAPSHOT'/>

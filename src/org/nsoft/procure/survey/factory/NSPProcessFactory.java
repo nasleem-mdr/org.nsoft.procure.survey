@@ -10,6 +10,7 @@ public class NSPProcessFactory implements IProcessFactory {
 	public ProcessCall newProcessInstance(String className) {
 		if (NSPSetup.class.getName().equals(className)) return new NSPSetup();
 		if (CopyFromWorkPlan.class.getName().equals(className)) return new CopyFromWorkPlan();
+		if (CopyToolTemplate.class.getName().equals(className)) return new CopyToolTemplate();
 		if (ConfirmItem.class.getName().equals(className)) return new ConfirmItem();
 		if (GenerateRequisition.class.getName().equals(className)) return new GenerateRequisition();
 		if (CreateRoute.class.getName().equals(className)) return new CreateRoute();

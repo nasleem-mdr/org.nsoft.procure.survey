@@ -79,7 +79,7 @@ final class ReportViews {
 		SELECT w.AD_Client_ID, w.AD_Org_ID, w.NSP_WorkPlan_ID, w.DocumentNo, w.DateDoc, w.DocStatus,
 		       w.C_Activity_ID,
 		       sc.NSP_ScopeName, sc.NSP_ResultStatus,
-		       l.NSP_WorkPlanLine_ID, l.Line, l.Description, l.M_Product_ID,
+		       l.NSP_WorkPlanLine_ID, l.Line, l.NSP_ResourceType, l.Description, l.M_Product_ID,
 		       l.Qty AS NSP_QtyPlan, l.QtyStock, l.QtyBuy,
 		       sv.qtysurvey AS NSP_QtySurvey,
 		       CASE WHEN sv.NSP_WorkPlanLine_ID IS NULL THEN 'BELUM DISURVEY'
@@ -126,7 +126,7 @@ final class ReportViews {
 			"DocumentNo|Document No|s30|I", "DateDoc|Date|d|", "DocStatus|Document Status|l:#131|",
 			"C_Activity_ID|Departemen|fk|", "NSP_ScopeName|Lingkup Pekerjaan|s120|",
 			"NSP_ResultStatus|Status Hasil|l:NSP_ResultStatus|", "Line|Line No|i|",
-			"Description|Kebutuhan|t|", "M_Product_ID|Product|search|",
+			"NSP_ResourceType|Jenis Kebutuhan|l:NSP_ResourceType|", "Description|Kebutuhan|t|", "M_Product_ID|Product|search|",
 			"NSP_QtyPlan|Qty Rencana|qty|", "QtyStock|Qty Stok|qty|", "QtyBuy|Qty Beli|qty|",
 			"NSP_QtySurvey|Qty Survey|qty|", "NSP_SurveyResult|Hasil Survey|s30|",
 			"NSP_QtyFPB|Qty FPB|qty|", "NSP_AmtFPB|Nilai FPB|amt|",
